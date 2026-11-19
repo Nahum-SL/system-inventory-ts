@@ -1,6 +1,6 @@
+
 import type { DashboardSummary } from "../../types";
 
-import AssetDistributionCard from "./AssetDistributionCard";
 import ChartCard from "./ChartCard";
 import StatusDonutChart from "./StatusDonutChart";
 
@@ -20,8 +20,6 @@ export default function DashboardCharts({
           fueraDeServicio={totals.fueraDeServicio}
         />
       </ChartCard>
-
-      <AssetDistributionCard />
     </div>
   );
 }

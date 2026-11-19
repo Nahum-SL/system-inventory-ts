@@ -1,7 +1,11 @@
 import { z } from "zod";
 
 // CONSTANTES
-const ESTADOS = ["operativo", "mantenimiento", "fuera_de_servicio"] as const;
+export const ESTADOS = [
+  "operativo",
+  "mantenimiento",
+  "fuera_de_servicio",
+] as const;
 // QR
 const CODIGO_REGEX = /^[A-Za-z0-9-]+$/;
 const CODIGO_MESSAGE = "El código solo puede tener letras, números y guiones";
@@ -85,7 +89,6 @@ export const decommissionAssetSchema = z.object({
 export const assetCodeParamSchema = z.object({
   codigo: z.string().trim().min(1).max(100).regex(CODIGO_REGEX, CODIGO_MESSAGE),
 });
-
 
 export type CreateAssetInput = z.infer<typeof createAssetSchema>;
 

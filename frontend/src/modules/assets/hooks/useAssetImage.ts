@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { getAssetImage } from "../api/assets.api";
 import { assetKeys } from "../utils/asset-query-keys";
@@ -16,18 +16,17 @@ export function useAssetImage(
     staleTime: Infinity,
   });
 
-  const [url, setUrl] = useState<string | null>(null);
-
-  // Crea la URL del blob y la libera al cambiar o desmontar (seguro con StrictMode).
-  useEffect(() => {
-    if (!query.data) {
-      setUrl(null);
-      return;
-    }
-    const objectUrl = URL.createObjectURL(query.data);
-    setUrl(objectUrl);
-    return () => URL.revokeObjectURL(objectUrl);
+  const url = useMemo(() => {
+    if (!query.data) return null;
+    return URL.createObjectURL(query.data);
   }, [query.data]);
+
+  // Solo se encarga de liberar la URL anterior / al desmontar.
+  useEffect(() => {
+    return () => {
+      if (url) URL.revokeObjectURL(url);
+    };
+  }, [url]);
 
   return { url, isLoading: query.isLoading, isError: query.isError };
 }

@@ -1,10 +1,11 @@
 import db from "../../database/knex.js";
+import { escapeLike } from "../../shared/utils/escapeLike.js";
+import { searchTerms } from "../../shared/utils/maxSearchTerm.js";
 // TYPES
 import type {
+  AreaOverviewFilters,
   CountByName,
   DashboardTotals,
-  DistributionCell,
-  DistributionFilters,
   ExportRange,
   MaintenanceExportRow,
   MovementExportRow,
@@ -124,34 +125,56 @@ export class ReportsRepository {
     }));
   }
 
-  /** Activos vigentes agrupados por área y categoría, con filtros opcionales. */
-  async countByAreaAndCategory(
-    filters: DistributionFilters,
-  ): Promise<DistributionCell[]> {
+  // TABLE ADMIN DASHBOARD
+  async findAreaRows(areaId?: number): Promise<Row[]> {
+    const query = db("areas").select("id", "nombre").orderBy("nombre", "asc");
+    if (areaId) query.where("id", areaId);
+
+    return (await query) as Row[];
+  }
+
+  /** Live assets with brand, category and current holder; every filter is optional. */
+  async findAreaAssetRows(filters: AreaOverviewFilters): Promise<Row[]> {
+    const holder = "CONCAT_WS(' ', p.apellidos, p.nombres)";
+
     const query = db("activos as a")
-      .innerJoin("areas as ar", "ar.id", "a.area_id")
+      .innerJoin("marcas as m", "m.id", "a.marca_id")
       .innerJoin("categorias as c", "c.id", "a.categoria_id")
+      .leftJoin("asignaciones as asi", function () {
+        this.on("asi.activo_id", "a.id").andOnNull("asi.fecha_fin");
+      })
+      .leftJoin("personas as p", "p.id", "asi.persona_id")
       .where("a.eliminado", false)
       .select({
-        areaId: "ar.id",
-        areaNombre: "ar.nombre",
-        categoriaId: "c.id",
+        id: "a.id",
+        areaId: "a.area_id",
+        codigoInventario: "a.codigo_inventario",
+        descripcion: "a.descripcion",
+        marcaNombre: "m.nombre",
         categoriaNombre: "c.nombre",
+        estado: "a.estado",
+        imagenArchivo: "a.imagen_archivo",
+        responsable: db.raw(`NULLIF(${holder}, '')`),
       })
-      .count({ total: "a.id" })
-      .groupBy("ar.id", "ar.nombre", "c.id", "c.nombre");
+      .orderBy("a.codigo_inventario", "asc");
 
     if (filters.areaId) query.where("a.area_id", filters.areaId);
     if (filters.categoriaId) query.where("a.categoria_id", filters.categoriaId);
     if (filters.estado) query.where("a.estado", filters.estado);
 
-    return ((await query) as Row[]).map((r) => ({
-      areaId: Number(r.areaId),
-      areaNombre: String(r.areaNombre),
-      categoriaId: Number(r.categoriaId),
-      categoriaNombre: String(r.categoriaNombre),
-      total: Number(r.total),
-    }));
+    // Every term must match somewhere (AND of ORs), so word order does not matter.
+    for (const term of searchTerms(filters.q)) {
+      const like = `%${escapeLike(term)}%`;
+      query.where((qb) =>
+        qb
+          .where("a.codigo_inventario", "like", like)
+          .orWhere("a.descripcion", "like", like)
+          .orWhere("m.nombre", "like", like)
+          .orWhereRaw(`${holder} LIKE ?`, [like]),
+      );
+    }
+
+    return (await query) as Row[];
   }
 
   /** Todas las asignaciones abiertas, indexadas por activo. */

@@ -10,14 +10,14 @@ import {
   exportAssetsPdf,
   exportMaintenance,
   exportMovements,
-  getDistribution,
+  getAreasOverview,
   getSummary,
 } from "./reports.controller.js";
 // SCHEMA - ASSETS
 import { listAssetsQuerySchema } from "../assets/assets.schema.js";
 // SCHEMA - REPORTS
 import {
-  distributionQuerySchema,
+  areasOverviewQuerySchema,
   exportAssetsPdfQuerySchema,
   exportRangeQuerySchema,
 } from "./reports.schema.js";
@@ -38,9 +38,9 @@ reportsRoutes.get(
 );
 
 reportsRoutes.get(
-  "/distribution",
-  validate(distributionQuerySchema, "query"),
-  getDistribution,
+  "/areas-overview",
+  validate(areasOverviewQuerySchema, "query"),
+  getAreasOverview,
 );
 
 // ETIQUETAS -> local/admin/etiquetas

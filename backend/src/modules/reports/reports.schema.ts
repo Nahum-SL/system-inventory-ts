@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { listAssetsQuerySchema } from "../assets/assets.schema.js";
+import { ESTADOS, listAssetsQuerySchema } from "../assets/assets.schema.js";
 
 /** Rango de fechas opcional (`YYYY-MM-DD`), inclusivo en ambos extremos. */
 export const exportRangeQuerySchema = z
@@ -19,10 +19,14 @@ export const exportAssetsPdfQuerySchema = listAssetsQuerySchema.extend({
     .optional(),
 });
 
-export const distributionQuerySchema = z.object({
+export const areasOverviewQuerySchema = z.object({
+  q: z
+    .string()
+    .trim()
+    .max(100)
+    .optional()
+    .transform((value) => value || undefined),
   areaId: z.coerce.number().int().positive().optional(),
   categoriaId: z.coerce.number().int().positive().optional(),
-  estado: z
-    .enum(["operativo", "mantenimiento", "fuera_de_servicio"])
-    .optional(),
+  estado: z.enum(ESTADOS).default("operativo").optional(),
 });

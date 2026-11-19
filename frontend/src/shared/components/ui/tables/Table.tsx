@@ -5,9 +5,27 @@ import { cn } from "@/shared/lib/utils";
 import { LoadingState } from "../states/LoadingState";
 import { EmptyState } from "../states/EmptyState";
 
+type Align = "left" | "right" | "center";
+
+export interface TableColumn {
+  label: string;
+  align?: Align;
+}
+
+const ALIGN: Record<Align, string> = {
+  left: "text-left",
+  right: "text-right",
+  center: "text-center",
+};
+
 interface TableProps {
-  headers: string[];
+  /** Plain strings keep the legacy layout (last column right-aligned). */
+  headers: Array<string | TableColumn>;
   children: ReactNode;
+  /** Visually hidden; gives screen readers the table's purpose. */
+  caption?: string;
+  /** Rendered inside <tfoot> (e.g. a totals row) when there are rows to show. */
+  footer?: ReactNode;
   isLoading?: boolean;
   isEmpty?: boolean;
   loadingComponent?: ReactNode;
@@ -18,13 +36,21 @@ interface TableProps {
 export function Table({
   headers,
   children,
+  caption,
+  footer,
   isLoading = false,
   isEmpty = false,
   loadingComponent,
   emptyComponent,
   className,
 }: TableProps) {
-  const colSpan = headers.length;
+  const columns = headers.map(
+    (header, index): Required<TableColumn> =>
+      typeof header === "string"
+        ? { label: header, align: index === headers.length - 1 ? "right" : "left" }
+        : { label: header.label, align: header.align ?? "left" },
+  );
+  const colSpan = columns.length;
 
   return (
     <div
@@ -35,19 +61,21 @@ export function Table({
       )}
     >
       <table className="w-full border-collapse text-left text-sm">
+        {caption && <caption className="sr-only">{caption}</caption>}
+
         <thead className="border-b border-amber-200 bg-amber-50 dark:border-amber-900/60 dark:bg-amber-950/30">
           <tr>
-            {headers.map((header, index) => (
+            {columns.map((column, index) => (
               <th
-                key={`${header}-${index}`}
+                key={`${column.label}-${index}`}
                 scope="col"
                 className={cn(
                   "px-4 py-3 text-xs font-semibold uppercase tracking-wider",
                   "text-amber-900 dark:text-amber-300",
-                  index === colSpan - 1 ? "text-right" : "text-left",
+                  ALIGN[column.align],
                 )}
               >
-                {header}
+                {column.label}
               </th>
             ))}
           </tr>
@@ -76,6 +104,12 @@ export function Table({
             children
           )}
         </tbody>
+
+        {footer && !isLoading && !isEmpty && (
+          <tfoot className="border-t-2 border-amber-200 bg-amber-50/60 text-slate-900 dark:border-amber-900/60 dark:bg-amber-950/20 dark:text-slate-100">
+            {footer}
+          </tfoot>
+        )}
       </table>
     </div>
   );

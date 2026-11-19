@@ -13,6 +13,7 @@ import {
 } from "../hooks/use-catalog-queries";
 
 interface SelectProps {
+  id?:string;
   value: string;
   onChange: (value: string) => void;
   onBlur?: () => void;

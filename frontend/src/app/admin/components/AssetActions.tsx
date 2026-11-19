@@ -10,6 +10,7 @@ import {
   // XCircle,
   FileDown,
   type LucideIcon,
+  DeleteIcon,
 } from "lucide-react";
 // HOOKS SHARED
 import { useFileDownload } from "@/shared/hooks/use-file-download";
@@ -42,7 +43,8 @@ type ActionId =
   | "move"
   | "assign"
   | "return"
-  | "edit";
+  | "edit"
+  | "delete";
 type ModalName = ActionId | "decommission" | null;
 
 interface ActionDef {
@@ -85,6 +87,7 @@ export default function AssetActions({ asset }: { asset: AssetCard }) {
     "open-maintenance": { label: "Abrir mantenimiento", Icon: Wrench },
     "close-maintenance": { label: "Cerrar mantenimiento", Icon: Wrench },
     edit: { label: "Editar datos", Icon: ClipboardEdit },
+    delete: {label: "Dar de baja", Icon: DeleteIcon }
   };
 
   const primaryId: ActionId = assigned
@@ -121,10 +124,6 @@ export default function AssetActions({ asset }: { asset: AssetCard }) {
     onClick: () => sheet.mutate(),
   };
 
-  // ================================================================
-  // PAUSADO - HASTA GENERAR UN ENDPOINT PARA RESTAURAR UN DADO DE BAJA
-  // ================================================================
-  // Mismas reglas que `decommission` en el backend.
   // const decommissionBlock =
   //   inMaintenance || hasOpenMaintenance
   //     ? "Para dar de baja, primero cierra el mantenimiento."

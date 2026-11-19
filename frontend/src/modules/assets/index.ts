@@ -2,6 +2,7 @@
 export { default as AssetsPage } from "./views/AssetPage";
 export { default as AssetCardPage } from "./views/AssetCardPage";
 // COMPONENTS
+export { default as AssetThumb } from "./components/AssetThumb";
 export { default as StatusBadge } from "./components/StatusBadge";
 export { default as AssetFiltersBar } from "./components/AssetFilters";
 // HOOKS

@@ -14,10 +14,11 @@ import { DashboardKpiGrid } from "@/modules/reports/components/stats/dashboard-k
 import SectionHeader from "@/shared/components/ui/SectionHeader";
 // TYPES
 import type { DashboardStats } from "@/modules/reports/types";
+import AreaOverviewCard from "@/modules/reports/components/cards/AreaOverviewCard";
 
 
 const assetHref = (codigo: string) =>
-  `/admin/activos/${encodeURIComponent(codigo)}`;78
+  `/admin/activos/${encodeURIComponent(codigo)}`;
 
 export default function AdminDashboardPage() {
   const { data, isPending, error } = useDashboardSummary();
@@ -61,6 +62,9 @@ export default function AdminDashboardPage() {
       >
         <DashboardCharts summary={data} />
       </Suspense>
+
+      {/* Componente Tabla con filtros para los activos */}
+      <AreaOverviewCard className="col-span-full"  assetsPath="/admin/activos"/>
 
       <RecentMovements movements={data.recentMovements} assetHref={assetHref} />
 

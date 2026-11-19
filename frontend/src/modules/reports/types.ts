@@ -56,29 +56,9 @@ export interface DateRange {
   hasta?: string;
 }
 
-// ==================
+// ======================================
 // GRAFICOS DE DISTRIBUCION DE ACTIVOS
-
-export interface DashboardSummary {
-  totals: DashboardTotals;
-  recentMovements: RecentMovement[];
-}
-
-export interface DistributionFilters {
-  areaId?: number;
-  categoriaId?: number;
-  estado?: "operativo" | "mantenimiento" | "fuera_de_servicio";
-}
-
-/** Una celda de la matriz área × categoría (salida cruda del repositorio). */
-export interface DistributionCell {
-  areaId: number;
-  areaNombre: string;
-  categoriaId: number;
-  categoriaNombre: string;
-  total: number;
-}
-
+// ======================================
 export interface AreaDistribution {
   id: number;
   nombre: string;
@@ -91,4 +71,56 @@ export interface DistributionSummary {
   /** Leyenda global, de mayor a menor. */
   categorias: CountByName[];
   areas: AreaDistribution[];
+}
+
+export interface DashboardSummary {
+  totals: DashboardTotals;
+  recentMovements: RecentMovement[];
+}
+// ==============================================
+// GRAFICO DE LA TABLA EN EL ADMIN DASHBOARD
+// ==============================================
+export type AreaOverviewStatus =
+  | "operativo"
+  | "mantenimiento"
+  | "fuera_de_servicio";
+
+export interface AreaOverviewFilters {
+  q?: string;
+  areaId?: number;
+  categoriaId?: number;
+  estado?: AreaOverviewStatus;
+}
+
+export interface AreaAssetCounts {
+  total: number;
+  operativos: number;
+  enMantenimiento: number;
+  fueraDeServicio: number;
+  asignados: number;
+  /** Operational and without an open assignment. */
+  disponibles: number;
+}
+
+export interface AreaAssetItem {
+  id: number;
+  codigoInventario: string;
+  descripcion: string;
+  marcaNombre: string;
+  categoriaNombre: string;
+  estado: AreaOverviewStatus;
+  imagenArchivo: string | null;
+  /** Current holder ("Apellidos Nombres"); null when there is no open assignment. */
+  responsable: string | null;
+}
+
+export interface AreaOverviewRow extends AreaAssetCounts {
+  id: number;
+  nombre: string;
+  activos: AreaAssetItem[];
+}
+
+export interface AreasOverview {
+  totals: AreaAssetCounts;
+  areas: AreaOverviewRow[];
 }

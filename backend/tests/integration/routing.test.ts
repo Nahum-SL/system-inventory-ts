@@ -51,6 +51,7 @@ const PROTECTED_ROUTES: Array<[Method, string]> = [
   ["get", "/api/reports/export/assets"],
   ["get", "/api/reports/export/movements"],
   ["get", "/api/reports/export/maintenance"],
+  ["get", "/api/reports/areas-overview"],
 ];
 
 describe("Enrutamiento y autenticación", () => {
